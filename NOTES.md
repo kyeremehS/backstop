@@ -1,5 +1,13 @@
 # NOTES
 
+## 2026-12-03 — Versioning convention (human decision)
+
+Each phase milestone gets a version bump in `pyproject.toml` +
+`src/backstop/__init__.py`, plus a git tag. Scheme: `0.0.x` during skeleton
+phases, `0.1.x` while the agent core is under construction, `0.2.x`+ for
+eval-refinement phases. Rationale: RunReports should record the package
+version so any eval result traces to an exact code state. Phase 0 = `0.1.0`.
+
 ## 2026-12-03 — Phase 0 done; machine quirks; name check
 
 - Phase 0 complete: `uv` project builds, `backstop --help` and

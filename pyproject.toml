@@ -1,6 +1,6 @@
 [project]
 name = "backstop"
-version = "0.0.1"
+version = "0.1.0"
 description = "An AI on-call agent that investigates incidents and proposes human-approved fixes."
 readme = "README.md"
 requires-python = ">=3.11"
