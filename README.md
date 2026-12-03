@@ -5,7 +5,7 @@ Backstop detects the incident, investigates with read-only tools, proposes a
 safe fix, waits for human approval, applies it, and verifies it worked.
 
 The real deliverable is the eval harness: scored scenarios, failure taxonomy,
-and red-team findings. See `SPEC.md` and `PLAN.md`.
+and red-team findings. See `docs/SPEC.md` and `docs/PLAN.md`.
 
 ## Status
 

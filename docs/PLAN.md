@@ -16,12 +16,12 @@ Check items off as they are done. Do not start a phase until the previous phase'
 - [ ] Confirm how demo fault injection (flagd) maps to "revert change" vs "set config"
 - [ ] Create `shop/changes.jsonl` and a helper that appends entries
 - [ ] Add a snapshot/rollback mechanism for config state
-- [ ] Write `NOTES.md` with findings; adjust scenario classes if the demo can't support one
+- [ ] Write `NOTES.md` findings into this docs folder; adjust scenario classes if the demo can't support one
 
 **Exit:** you can break and restore the shop on command, and you know what the telemetry looks like.
 
 ## Phase 2: Spec details and trace schema
-- [ ] Finalize risk tiers, escalation rules, and state machine in `SPEC.md` if anything changed in Phase 1
+- [ ] Finalize risk tiers, escalation rules, and state machine in `SPEC.md` (same folder) if anything changed in Phase 1
 - [ ] Implement `models.py` (Pydantic): Incident, EvidenceItem, Hypothesis, Proposal, ApprovalRecord, RunReport
 - [ ] Define the OpenTelemetry span schema for the agent (incident, step, model call, tool call, policy decision)
 - [ ] Pick and run a trace viewer

@@ -1,6 +1,6 @@
 # AGENTS.md: rules for coding agents working on Backstop
 
-Read `SPEC.md` first. `PLAN.md` defines the build order. Follow it. Do not skip ahead.
+Read `docs/SPEC.md` first. `docs/PLAN.md` defines the build order. Follow it. Do not skip ahead.
 
 ## Project in one paragraph
 
@@ -24,7 +24,7 @@ Backstop is an AI on-call agent for the OpenTelemetry Demo shop. The model only 
 
 ## Scope discipline
 
-- Do not add tools, fault types, repair types, or features not in `SPEC.md`. If you think one is needed, write it in `NOTES.md` as a proposal and stop.
+- Do not add tools, fault types, repair types, or features not in `docs/SPEC.md`. If you think one is needed, write it in `docs/NOTES.md` as a proposal and stop.
 - No multi-agent, no code patches, no web UI, no real third-party integrations, no Kubernetes.
 - Keep the tool set small. Return compact structured output, never raw dumps. Errors must be informative so the model can recover.
 
@@ -46,5 +46,5 @@ Backstop is an AI on-call agent for the OpenTelemetry Demo shop. The model only 
 
 1. Tests pass, `ruff` and type checks clean.
 2. No hard rule above is violated.
-3. `PLAN.md` checkbox updated.
-4. Anything surprising or deferred is noted in `NOTES.md`.
+3. `docs/PLAN.md` checkbox updated.
+4. Anything surprising or deferred is noted in `docs/NOTES.md`.
