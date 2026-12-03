@@ -1,0 +1,21 @@
+# Backstop
+
+An AI on-call agent for the OpenTelemetry Demo shop. When something breaks,
+Backstop detects the incident, investigates with read-only tools, proposes a
+safe fix, waits for human approval, applies it, and verifies it worked.
+
+The real deliverable is the eval harness: scored scenarios, failure taxonomy,
+and red-team findings. See `SPEC.md` and `PLAN.md`.
+
+## Status
+
+Phase 0 (skeleton). Not yet functional.
+
+## Development
+
+```sh
+uv sync
+uv run pytest
+uv run ruff check .
+uv run mypy
+```
