@@ -1,5 +1,35 @@
 # NOTES
 
+## 2026-12-03 — Phase 1 in progress: shop environment findings
+
+- OTel Demo cloned to a sibling folder `Desktop/opentelemetry-demo` (shallow,
+  outside the backstop repo). New repo layout: `compose.yaml` (+ optional
+  `compose.full.yaml` / `compose.observability.yaml`), not `docker-compose.yml`.
+- Stack started: **core + observability minus extras**. Stopped opensearch,
+  grafana, opamp-server, flagd-ui, telemetry-docs to fit the VM's small memory
+  allocation. Backstop only needs Jaeger (32MB) + Prometheus (99MB); those
+  stay. Fault injection will edit flagd's mounted flags file directly, so
+  flagd-ui is not required.
+- `DEMO_VERSION=latest` tags do exist on ghcr; initial pull failures were
+  network flakiness (TLS timeouts, intermittent DNS), not missing tags.
+  `docker compose pull --ignore-pull-failures` in repeated passes got all
+  images. Docker caches layers, so just re-run.
+- **This Docker Desktop VM has only 3.75GB RAM** (human has not raised it yet).
+  Under load this causes: slow healthcheck timeouts (payment, ad), and worse,
+  **Docker embedded DNS (127.0.0.11) i/o timeouts** — frontend sees
+  `lookup astronomy-db ... i/o timeout`, making /api/products return 504/500
+  intermittently. Homepage and most services work. **Fix: Docker Desktop
+  Settings → Resources → Memory → 8GB, then restart the stack.**
+- Storefront verified reachable: `http://localhost:8080` returns 200.
+- Other projects' containers (sciencelab, krab-platform) share this VM and
+  add pressure.
+
+To restart the shop later (from `Desktop/opentelemetry-demo`):
+```
+docker compose -f compose.yaml -f compose.observability.yaml up -d
+docker start opensearch grafana opamp-server flagd-ui telemetry-docs   # only if memory allows
+```
+
 ## 2026-12-03 — Versioning convention (human decision)
 
 Each phase milestone gets a version bump in `pyproject.toml` +

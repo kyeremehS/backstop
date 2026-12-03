@@ -11,7 +11,7 @@ Check items off as they are done. Do not start a phase until the previous phase'
 **Exit:** empty package installs and CLI runs.
 
 ## Phase 1: Environment by hand
-- [ ] Run OpenTelemetry Demo on Docker Compose
+- [x] Run OpenTelemetry Demo on Docker Compose
 - [ ] Trigger each fault manually; note what logs, metrics, traces show
 - [ ] Confirm how demo fault injection (flagd) maps to "revert change" vs "set config"
 - [ ] Create `shop/changes.jsonl` and a helper that appends entries
