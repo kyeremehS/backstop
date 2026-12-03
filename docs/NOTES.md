@@ -1,5 +1,33 @@
 # NOTES
 
+## 2026-12-03 — Phase 1: environment healthy (post memory bump)
+
+- Fixed via `%USERPROFILE%\.wslconfig` (`[wsl2] memory=8GB swap=2GB`) +
+  `wsl --shutdown`. Docker Desktop's resource slider was hidden/inert; the
+  file works regardless.
+- After the bump: all services healthy, storefront stable, no more embedded
+  DNS timeouts. Heavy extras (opensearch, grafana, telemetry-docs, flagd-ui,
+  opamp-server) were stopped anyway — opensearch alone was 50% CPU + 1GB,
+  and Backstop needs only Jaeger + Prometheus. Restart them with
+  `docker start <name>` if wanted.
+- **Working endpoints:**
+  - Storefront: http://localhost:8080 (via frontend-proxy; ~2-13s page times
+    under generated load — acceptable for manual work)
+  - Jaeger UI: http://localhost:<host-port>/jaeger/ui — the host port is
+    **ephemeral** (something else claims 16686 on this machine); find it with
+    `docker port jaeger 16686`. UI works; JSON API is v2-style:
+    `GET /jaeger/ui/api/v3/services` returns 200 with all services.
+  - Prometheus: http://localhost:9090 (/-/healthy 200)
+- WSL `--shutdown` left Docker Desktop in a stale state (broken port
+  forwards, `docker exec` overlayfs errors). Recreate affected containers
+  (`docker compose up -d --force-recreate jaeger prometheus flagd`) after any
+  WSL shutdown.
+- otel-collector "kafkametrics lookup kafka no such host" errors are expected
+  (kafka only exists with compose.full.yaml) — ignore.
+- Jaeger v2 read API: classic `/api/*` paths 404 with this config; use
+  `/jaeger/ui/api/v3/*` (or the gRPC 16685 port). Relevant for Phase 7 trace
+  analysis.
+
 ## 2026-12-03 — Phase 1 in progress: shop environment findings
 
 - OTel Demo cloned to a sibling folder `Desktop/opentelemetry-demo` (shallow,

@@ -14,6 +14,7 @@ Check items off as they are done. Do not start a phase until the previous phase'
 - [x] Run OpenTelemetry Demo on Docker Compose
 - [ ] Trigger each fault manually; note what logs, metrics, traces show
 - [ ] Confirm how demo fault injection (flagd) maps to "revert change" vs "set config"
+      (in progress: shop healthy at 8GB VM; telemetry verified flowing to Jaeger)
 - [ ] Create `shop/changes.jsonl` and a helper that appends entries
 - [ ] Add a snapshot/rollback mechanism for config state
 - [ ] Write `NOTES.md` findings into this docs folder; adjust scenario classes if the demo can't support one
