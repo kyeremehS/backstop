@@ -1,5 +1,16 @@
 # NOTES
 
+## 2026-12-04 — Jaeger UI: stable URL
+
+- Jaeger UI lives at **http://localhost:16686/jaeger/ui/** (the demo's Jaeger
+  v2 sets `base_path: /jaeger/ui`; hitting the root `/` 404s).
+- The upstream demo maps Jaeger ports single-value (`"${JAEGER_UI_PORT}"`),
+  which makes Docker assign a random host port on every recreate. Fixed with
+  a local `compose.override.yaml` in `Desktop/opentelemetry-demo` pinning
+  `16686:16686` (and `4317:4317`). Note: with explicit `-f` compose files,
+  the override must be passed explicitly too:
+  `docker compose -f compose.yaml -f compose.observability.yaml -f compose.override.yaml ...`
+
 ## 2026-12-04 — Storefront "one screen" bug: root cause = empty database
 
 Symptom: storefront showed only the banner/header; no products, no links,
