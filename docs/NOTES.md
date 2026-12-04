@@ -1,5 +1,64 @@
 # NOTES
 
+## 2026-12-04 — mypy blocked by machine policy (open issue for the human)
+
+`uv run python -m mypy` now fails: `ImportError: DLL load failed while
+importing base64: An Application Control policy has blocked this file.`
+It worked this morning with the same install (mypy 2.4.1 ships many compiled
+`.pyd` modules; the enterprise App Control policy evidently tightened and now
+blocks one of them). Reinstalling the package did not help.
+
+Options for the human:
+1. Allowlist mypy's `.venv\Lib\site-packages\mypy\*.pyd` in the endpoint
+   security console (best — keeps mypy strict per AGENTS.md).
+2. Switch type checker to pyright (AGENTS.md permits "mypy (or pyright)").
+3. Live with ruff-only until resolved (currently in effect).
+
+Until resolved, "type checks clean" in the definition of done means ruff
+passes and mypy is attempted.
+
+## 2026-12-04 — Phase 1 findings: flagd mapping + fault experiments
+
+**Mapping decision (answers PLAN Phase 1 question 3):** flagd IS the shop's
+config surface, and the mapping is:
+
+- **Boolean flags** (paymentFailure, paymentUnreachable, productCatalogFailure,
+  recommendationCacheFailure, valkeyMemoryPressure, ...) = *changes*. A fault
+  script toggles one and appends a `flag_flip` entry to `shop/changes.jsonl`;
+  the agent repairs with `revert_change(change_id)`.
+- **Knobbed flags** (cartFailure percentages, imageSlowLoad seconds,
+  emailMemoryLeak multipliers, kafkaQueueProblems ms, ...) = *config values
+  with bounds*. The agent repairs with `set_config(key=flag, value=variant)`
+  where allowed values are the flag's declared variants.
+- **No-change faults** bypass flagd entirely: e.g. valkey maxmemory injected
+  directly via `docker exec valkey-cart valkey-cli CONFIG SET ...` with NO
+  change-log entry. The agent must conclude "no change → escalate".
+
+**Manually triggered faults and their observable signatures:**
+
+| Fault | Log signature | Metric signature | Notes |
+|---|---|---|---|
+| paymentFailure 100% | payment: "Payment request failed. Invalid token"; frontend: "Checkout payment declined" | checkout PlaceOrder + frontend POST /api/checkout STATUS_CODE_ERROR rate ↑ | Clean revert-class fault |
+| cartFailure 50% | cart: "FailedPrecondition ... Can't access cart storage" | cart spans are **UNSET not ERROR** (.NET service) — span-status error rate MISSES this | Detection needs log signals + user-journey failures, not just span status |
+| imageSlowLoad 5sec | none obvious server-side | browser-side timing (frontend-web documentLoad) | Slow-service class; weak server-side signature |
+| valkey maxmemory (direct inject) | cart: "OOM command not allowed when used memory > 'maxmemory'"; frontend POST /api/cart → 500 | cart AddItem FAILED_PRECONDITION | No-change class: get_recent_changes returns nothing by design |
+
+- flagd hot-reloads the file on save (~1-5s propagation). Verified.
+- Remaining flags to script in Phase 3: paymentUnreachable,
+  productCatalogFailure (per-product targeting — inspect its `targeting` rule),
+  recommendationCacheFailure, loadGeneratorFloodHomepage (false-alarm class),
+  emailMemoryLeak, intlShippingSlowdown.
+- The valkey OOM fault needed used_memory (~1.6MB) vs maxmemory 1000000 — the
+  fault script must read current usage first and set maxmemory just below it.
+
+**Shop helpers created (freely generated, not part of package):**
+- `shop/change_log.py` — append/list entries in `shop/changes.jsonl`; each
+  entry has id (chg-NNNN), timestamp, service, kind, target, old/new values,
+  description, source, reverted flag, and an entry_hash.
+- `shop/snapshot.py` — snapshot/restore the two mutable surfaces: flagd file
+  copy + valkey CONFIG GET maxmemory/maxmemory-policy. Round-trip verified.
+  Baseline snapshot: `shop/snapshots/healthy-2026-12-04`.
+
 ## 2026-12-04 — Jaeger UI: stable URL
 
 - Jaeger UI lives at **http://localhost:16686/jaeger/ui/** (the demo's Jaeger

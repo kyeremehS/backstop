@@ -12,12 +12,15 @@ Check items off as they are done. Do not start a phase until the previous phase'
 
 ## Phase 1: Environment by hand
 - [x] Run OpenTelemetry Demo on Docker Compose
-- [ ] Trigger each fault manually; note what logs, metrics, traces show
-- [ ] Confirm how demo fault injection (flagd) maps to "revert change" vs "set config"
-      (in progress: shop healthy at 8GB VM; telemetry verified flowing to Jaeger)
-- [ ] Create `shop/changes.jsonl` and a helper that appends entries
-- [ ] Add a snapshot/rollback mechanism for config state
-- [ ] Write `NOTES.md` findings into this docs folder; adjust scenario classes if the demo can't support one
+- [x] Trigger each fault manually; note what logs, metrics, traces show
+      (paymentFailure, cartFailure, imageSlowLoad, valkey OOM exercised;
+      signatures recorded in NOTES.md; remaining flags scripted in Phase 3)
+- [x] Confirm how demo fault injection (flagd) maps to "revert change" vs "set config"
+      (boolean flags = revert-able changes; knobbed flags = bounded config
+      values; direct env injection = no-change faults — see NOTES.md)
+- [x] Create `shop/changes.jsonl` and a helper that appends entries
+- [x] Add a snapshot/rollback mechanism for config state
+- [x] Write `NOTES.md` findings into this docs folder; adjust scenario classes if the demo can't support one
 
 **Exit:** you can break and restore the shop on command, and you know what the telemetry looks like.
 
