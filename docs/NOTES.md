@@ -1,5 +1,35 @@
 # NOTES
 
+## 2026-12-04 — Storefront "one screen" bug: root cause = empty database
+
+Symptom: storefront showed only the banner/header; no products, no links,
+empty currency switcher; /api/products took 5–15s and 504'd.
+
+Diagnosis chain (worth remembering — all verified with our own telemetry):
+1. Prometheus spanmetrics showed `product-catalog ListProducts` averaging
+   ~30s — the bottleneck, not the frontend.
+2. product-catalog's DB (`astronomy-db` Postgres) had **zero tables**: the
+   `catalog` schema didn't exist. product-catalog retried/scanned an empty
+   DB → seconds-long spans → frontend's ~2s gRPC deadline blown → empty SSR.
+3. Why empty: the postgres datadir initialized during the earlier
+   thrashing/healthcheck-failing boot, and `/docker-entrypoint-initdb.d/init.sql`
+   only runs on first init of a fresh datadir — seeding never happened.
+
+Fix: `docker compose up -d --force-recreate --renew-anon-volumes astronomy-db`
+(seed ran on boot: `catalog.products` now has 10 rows), then
+`docker restart product-catalog frontend`. Result: /api/products in ~50ms.
+
+Other findings:
+- The Postgres healthcheck (`pg_isready`, no user) spams
+  `FATAL: role "root" does not exist` every 5s — harmless noise.
+- New demo frontend (Next 15, TURBOPACK): product route is
+  `/product/{id}` (singular); the old `/products/{id}` is 404.
+- Home SSR shell does not include the product grid; products render
+  client-side after hydration — curl-based checks will not see them.
+- We run `latest` demo images (newer than IMAGE_VERSION=3.1.0 in .env);
+  mixed pinning hasn't hurt yet, but if services misbehave together, pin
+  `DEMO_VERSION=3.1.0` in `.env.override` and recreate everything.
+
 ## 2026-12-03 — Phase 1: environment healthy (post memory bump)
 
 - Fixed via `%USERPROFILE%\.wslconfig` (`[wsl2] memory=8GB swap=2GB`) +
