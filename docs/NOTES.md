@@ -1,21 +1,19 @@
 # NOTES
 
-## 2026-12-04 — mypy blocked by machine policy (open issue for the human)
+## 2026-12-04 — Type checker switched to pyright (resolved)
 
-`uv run python -m mypy` now fails: `ImportError: DLL load failed while
-importing base64: An Application Control policy has blocked this file.`
-It worked this morning with the same install (mypy 2.4.1 ships many compiled
-`.pyd` modules; the enterprise App Control policy evidently tightened and now
-blocks one of them). Reinstalling the package did not help.
+The machine runs **Smart App Control** (registry
+`VerifiedAndReputablePolicyState = 1`), which blocks mypy 2.4.1's compiled
+`.pyd` modules and has **no allowlist mechanism** — the only bypass is turning
+SAC off system-wide (and it cannot be re-enabled without an OS reset; human
+declined). Human chose the alternative: switch to **pyright**, which AGENTS.md
+explicitly permits ("mypy (or pyright)"). pyright runs under Node.js and passes
+SAC.
 
-Options for the human:
-1. Allowlist mypy's `.venv\Lib\site-packages\mypy\*.pyd` in the endpoint
-   security console (best — keeps mypy strict per AGENTS.md).
-2. Switch type checker to pyright (AGENTS.md permits "mypy (or pyright)").
-3. Live with ruff-only until resolved (currently in effect).
-
-Until resolved, "type checks clean" in the definition of done means ruff
-passes and mypy is attempted.
+Config: `[tool.pyright]` in pyproject.toml — strict mode, includes src + shop
+(add tests/evals when those folders are created). README dev commands updated.
+SAC on: pytest (pure Python) and ruff (signed binary) pass; anything else
+native that gets blocked should be noted here.
 
 ## 2026-12-04 — Phase 1 findings: flagd mapping + fault experiments
 

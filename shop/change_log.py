@@ -20,8 +20,11 @@ import json
 import sys
 import time
 from pathlib import Path
+from typing import Any
 
 CHANGE_LOG_PATH = Path(__file__).resolve().parent / "changes.jsonl"
+
+JsonEntry = dict[str, Any]
 
 
 def next_id(path: Path) -> str:
@@ -50,7 +53,7 @@ def append(
     new: str,
     description: str,
     source: str = "fault_script",
-) -> dict:
+) -> JsonEntry:
     path = CHANGE_LOG_PATH
     entry = {
         "id": next_id(path),
@@ -72,7 +75,7 @@ def append(
     return entry
 
 
-def list_entries(limit: int | None = None) -> list[dict]:
+def list_entries(limit: int | None = None) -> list[JsonEntry]:
     if not CHANGE_LOG_PATH.exists():
         return []
     entries = [

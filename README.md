@@ -17,5 +17,8 @@ Phase 0 (skeleton). Not yet functional.
 uv sync
 uv run pytest
 uv run ruff check .
-uv run mypy
+uv run pyright
 ```
+
+(Type checker is pyright — mypy's native modules are blocked by Smart App
+Control on the dev machine. See `docs/NOTES.md`.)

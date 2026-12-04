@@ -24,7 +24,7 @@ dev = [
     "pytest>=8.0",
     "pytest-cov>=5.0",
     "ruff>=0.5",
-    "mypy>=1.10",
+    "pyright>=1.1.350",
 ]
 
 [build-system]
@@ -45,7 +45,10 @@ src = ["src", "tests", "evals"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
 
-[tool.mypy]
-python_version = "3.11"
-strict = true
-files = ["src"]
+[tool.pyright]
+pythonVersion = "3.11"
+include = ["src", "shop"]
+typeCheckingMode = "strict"
+reportMissingTypeStubs = false
+venvPath = "."
+venv = ".venv"
